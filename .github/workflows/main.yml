@@ -14,7 +14,11 @@ jobs:
 
       - name: Unzip source code
 
-        run: unzip -o maidan_android_source.zip
+        run: |
+
+          mkdir -p extracted
+
+          unzip -o maidan_android_source.zip -d extracted
 
       - name: Set up JDK 17
 
@@ -29,6 +33,10 @@ jobs:
       - name: Build with Gradle
 
         run: |
+
+          PROJECT_DIR=$(find extracted -name "settings.gradle*" -exec dirname {} \; | head -n 1)
+
+          cd "$PROJECT_DIR"
 
           if [ -f "./gradlew" ]; then
 
@@ -50,4 +58,4 @@ jobs:
 
           name: app-debug
 
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: "extracted/**/build/outputs/apk/debug/*.apk"
